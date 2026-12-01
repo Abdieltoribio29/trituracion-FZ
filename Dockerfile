@@ -39,6 +39,8 @@ RUN cat \
     && chown -R www-data:www-data /var/www/html/uploads \
     && cp /var/www/html/php-production.ini /usr/local/etc/php/conf.d/nextra.ini
 
+COPY health /var/www/html/health
+
 RUN a2enmod rewrite headers
 
 EXPOSE 8080
