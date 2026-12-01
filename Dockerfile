@@ -1,4 +1,4 @@
-FROM php:8.3-apache
+FROM php:8.3-cli
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git unzip libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
@@ -36,13 +36,10 @@ RUN cat \
     && rm -rf /tmp/app.zip /tmp/nextra-bundle \
     && composer install --no-dev --optimize-autoloader --no-interaction \
     && mkdir -p uploads/trituracion/fotos uploads/trituracion/pdfs/versiones \
-    && chown -R www-data:www-data /var/www/html/uploads \
     && cp /var/www/html/php-production.ini /usr/local/etc/php/conf.d/nextra.ini
 
 COPY health /var/www/html/health
 
-RUN a2enmod rewrite headers
-
 EXPOSE 8080
 
-CMD ["sh","-c","PORT=${PORT:-8080}; sed -i \"s/Listen 80/Listen ${PORT}/\" /etc/apache2/ports.conf; sed -i \"s/<VirtualHost \\*:80>/<VirtualHost *:${PORT}>/\" /etc/apache2/sites-available/000-default.conf; exec apache2-foreground"]
+CMD ["php","-S","0.0.0.0:8080","-t","/var/www/html"]
